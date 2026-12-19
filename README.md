@@ -14,6 +14,7 @@ Every set is organized into three categories:
 | Cloud | Set | Diagrams |
 |---|---|---|
 | AWS | [Enterprise Infrastructure](aws/enterprise-infrastructure/) | 10: enterprise overview, VPC networking, multi-AZ HA, traffic flow, security, DR, observability, Terraform, environments, cost |
+| Azure | [Enterprise Infrastructure](azure/enterprise-infrastructure/) | 8: landing zone, hub-and-spoke, identity, Zero Trust, Key Vault, Bastion, DR, governance |
 
 ## Layout
 
