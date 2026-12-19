@@ -1,22 +1,30 @@
 # 06 · Blue-Green Deployment
 
-**Status:** Proposed design · **Category:** Engineering · **Set:** Enterprise DevOps Platform · [Back to the set](../README.md)
+**Status:** Proposed design · **Category:** Engineering · **Project:** 02 · Enterprise DevOps Engineering Platform · [Back to the index](../README.md)
+
+> **Question this view answers:** If we switch all traffic to a new environment, can we switch back without breaking data?
 
 [![Blue-Green Deployment](06-blue-green-deployment.png)](06-blue-green-deployment.png)
 
-Files: [editable source](06-blue-green-deployment.drawio) · [SVG](06-blue-green-deployment.svg) · [PNG](06-blue-green-deployment.png) · [LinkedIn 4:5 version](../linkedin/06-blue-green-deployment-linkedin.png)
+Files: [editable source](06-blue-green-deployment.drawio) · [SVG](06-blue-green-deployment.svg) · [PNG](06-blue-green-deployment.png) · [LinkedIn 1080 × 1350](../linkedin/06-blue-green-deployment-linkedin.png)
 
-| At a glance | |
+> **Note:** This view predates the Czar Financial Technologies case study. It shows a generic example service (payments/api, Java and Maven) on a cloud Kubernetes platform. The case study's proposed stack is the Czar Financial Transaction API: FastAPI and PostgreSQL, Jenkins for the release build, lightweight GitHub Actions PR checks, SonarQube, Trivy, an optional kind cluster and Argo CD. The proposed implementation project `enterprise-devops-platform` was not available to inspect. All CI examples are inactive; nothing here was run. Blue-green deployment is a proposed extension, not part of the case study's implementation.
+
+## Business impact
+
+payments/api deploys take the service down for minutes and rollbacks mean redeploying the old version, which takes longer than the original deploy. An in-place deploy that fails leaves customers on a broken version while the team rebuilds the old one.
+
+## Components
+
+| Component | Role in this view |
 |---|---|
-| **Engineering check** | Before the switch, the pipeline confirms green passes smoke and integration tests on the private listener and that the database schema works for both versions. |
-| **Business consequence** | An in-place deploy that fails leaves customers on a broken version while the team rebuilds the old one. |
-| **Architectural decision** | Two identical environments behind one load balancer listener; deploy and test green while blue serves, switch in one change, keep blue warm for rollback. |
+| Blue v1.8 serving | 100% of traffic, untouched during the release |
+| Deploy green v1.9 | same artifact, size and infrastructure code |
+| Test green privately | smoke, integration, replayed traffic on :8443 |
+| Switch | one listener change · all new requests to green |
+| Watch, then retire blue | ~1 h warm · errors rise → switch back |
 
-## Business problem
-
-payments/api deploys take the service down for minutes and rollbacks mean redeploying the old version, which takes longer than the original deploy.
-
-## Walkthrough
+## Numbered flow
 
 1. Blue (v1.8) serves 100% of traffic across zones a, b and c.
 2. Deploy green (v1.9) from the same artifact, same size and same infrastructure code.
@@ -27,32 +35,43 @@ payments/api deploys take the service down for minutes and rollbacks mean redepl
 7. Database changes follow expand and contract: add columns or tables both versions can use, switch, then remove old ones in a later release.
 8. Sessions live in Redis, not in instance memory; queue consumers in green start only after the switch.
 
-## Design trade-off
+## Failure symptom and next observation
 
-Blue-green gives near-zero downtime and instant rollback, but doubles infrastructure during each release and needs a database both versions can share.
+- **Failure symptom:** After a switch, errors rise and switching back does not help.
+- **Next diagnostic observation:** Check whether the new release changed the schema in a way the old release cannot read (view 26).
 
-## Realistic failure
+Failure scenario: v1.9 includes a migration that renames a column. After the switch, error rates rise and the team switches back, but v1.8 cannot read the renamed column. Expand and contract would have kept both versions working.
 
-v1.9 includes a migration that renames a column. After the switch, error rates rise and the team switches back, but v1.8 cannot read the renamed column. Expand and contract would have kept both versions working.
-
-## Troubleshooting steps
+Diagnostic order:
 
 1. Check which target group the listener rule points to.
 2. Compare error rate and latency for blue and green target groups.
 3. Check the migration history to confirm the schema works for both versions.
 4. Confirm green's queue consumers are not running before the switch.
 
-## Proposed validation check
+## Proposed validation
 
 Proposed: in staging, switch to green and back and confirm no failed requests during either switch. Not run; versions and timings are illustrative.
 
+## Rollback condition
+
+Switch back only when the old environment is confirmed compatible with the current schema; otherwise repair forward.
+
+## Design trade-off
+
+Blue-green gives near-zero downtime and instant rollback, but doubles infrastructure during each release and needs a database both versions can share.
+
+## Related tickets
+
+No ticket in the cross-reference maps to this view.
+
 ## Three perspectives
 
-| Role | What they look at |
+| Perspective | Focus |
 |---|---|
-| **Engineer** | Listener rules, test listener, health checks and schema compatibility. |
-| **Consultant** | Downtime avoided and the extra infrastructure cost per release. |
-| **Architect** | Where state lives and how to keep both environments identical. |
+| **Engineer:** observable check | Before the switch, the pipeline confirms green passes smoke and integration tests on the private listener and that the database schema works for both versions. |
+| **Consultant:** impact, cost or continuity | An in-place deploy that fails leaves customers on a broken version while the team rebuilds the old one. Downtime avoided and the extra infrastructure cost per release. |
+| **Architect:** alternative and deciding constraint | Current decision: Two identical environments behind one load balancer listener; deploy and test green while blue serves, switch in one change, keep blue warm for rollback. Alternative: Rolling updates (view 20), which the case study uses. No duplicate environment, but slower rollback. Blue-green is a proposed extension; release risk and capacity budget decide. |
 
 <details>
 <summary>Five interview questions</summary>
@@ -65,4 +84,4 @@ Proposed: in staging, switch to green and back and confirm no failed requests du
 
 </details>
 
-<sub>Christian Gallon · Proposed design · example service payments/api · versions, thresholds and timings are illustrative. Nothing shown here has been deployed or measured.</sub>
+<sub>Christian Gallon · Czar Financial Technologies (fictional) · Proposed design · Fictional fintech case study. Earlier reference view; values are illustrative. A diagram is a design request, never evidence of a deployment.</sub>

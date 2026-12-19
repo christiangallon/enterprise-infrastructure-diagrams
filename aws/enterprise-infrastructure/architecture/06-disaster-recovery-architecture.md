@@ -1,22 +1,30 @@
 # 06 · Disaster Recovery Architecture
 
-**Status:** Proposed design · **Category:** Architecture · **Set:** AWS Enterprise Infrastructure · [Back to the set](../README.md)
+**Status:** Proposed design · **Category:** Architecture · **Project:** 01 · Enterprise AWS Cloud Infrastructure · [Back to the index](../README.md)
+
+> **Question this view answers:** Which recovery strategy fits each tier, and how long would each take to serve traffic again?
 
 [![Disaster Recovery Architecture](06-disaster-recovery-architecture.png)](06-disaster-recovery-architecture.png)
 
-Files: [editable source](06-disaster-recovery-architecture.drawio) · [SVG](06-disaster-recovery-architecture.svg) · [PNG](06-disaster-recovery-architecture.png) · [LinkedIn 4:5 version](../linkedin/06-disaster-recovery-architecture-linkedin.png)
+Files: [editable source](06-disaster-recovery-architecture.drawio) · [SVG](06-disaster-recovery-architecture.svg) · [PNG](06-disaster-recovery-architecture.png) · [LinkedIn 1080 × 1350](../linkedin/06-disaster-recovery-architecture-linkedin.png)
 
-| At a glance | |
+> **Note:** This view predates the Czar Financial Technologies case study. It shows a generic reference design built on ECS Fargate, Aurora and ElastiCache. The project's Terraform, which is the source of truth, builds EC2 Auto Scaling, an Application Load Balancer and RDS PostgreSQL in 10.0.0.0/16 (views 11–20 follow it). This view is kept as a reference and alternative; it is not the implemented design.
+
+## Business impact
+
+Leadership asks how long the customer app would be down if us-east-1 failed and how much data could be lost. Different workloads justify different spending. Without a tested plan, a regional outage becomes hours of improvisation while customers cannot order.
+
+## Components
+
+| Component | Role in this view |
 |---|---|
-| **Engineering check** | A twice-yearly failover test promotes the Aurora secondary in us-west-2, scales ECS and switches Route 53, and records the real RTO and RPO against the targets. |
-| **Business consequence** | Without a tested plan, a regional outage becomes hours of improvisation while customers cannot order. |
-| **Architectural decision** | Choose a DR strategy per tier (backup and restore, pilot light, warm standby, active/active), and build warm standby for the customer app. |
+| Pick a strategy per tier | backup · pilot light · warm standby · active/active |
+| Warm standby in us-west-2 | standby ALB, 2 tasks ready to scale to 6 |
+| Replication | Aurora Global DB · S3 CRR · ECR images · Backup copies |
+| Detect and declare | health check fails 3× (90 s), on-call paged |
+| Fail over | promote Aurora, scale ECS, Route 53 switches |
 
-## Business problem
-
-Leadership asks how long the customer app would be down if us-east-1 failed and how much data could be lost. Different workloads justify different spending.
-
-## Walkthrough
+## Numbered flow
 
 1. Each tier is matched to a strategy: backup and restore for reporting, pilot light for internal tools, warm standby for the customer app.
 2. Route 53 failover routing sends traffic to us-east-1 while its health check passes (TTL 60 s).
@@ -27,32 +35,43 @@ Leadership asks how long the customer app would be down if us-east-1 failed and 
 7. AWS Backup copies snapshots to a vault in us-west-2 with Vault Lock and 35-day retention.
 8. On failure, the health check fails 3 times (90 s) and on-call is paged; the runbook promotes Aurora, scales ECS and lets Route 53 fail over.
 
-## Design trade-off
+## Failure symptom and next observation
 
-Warm standby costs a permanently running second stack, though smaller. Pilot light would be cheaper but adds scaling time to recovery. The decision is made per tier against what an hour of downtime costs.
+- **Failure symptom:** A regional outage is declared and the team does not know which tier recovers first or how long it will take.
+- **Next diagnostic observation:** Read the recovery point available for each tier (backup time, replica lag) before deciding to fail over.
 
-## Realistic failure
+Failure scenario: The us-west-2 task definition still points to an old Secrets Manager ARN that only exists in us-east-1. During a failover test the tasks start but cannot connect to the database. Only a real test finds this.
 
-The us-west-2 task definition still points to an old Secrets Manager ARN that only exists in us-east-1. During a failover test the tasks start but cannot connect to the database. Only a real test finds this.
-
-## Troubleshooting steps
+Diagnostic order:
 
 1. Check the Route 53 health check status and why it failed.
 2. Confirm Aurora Global Database replication lag before promoting.
 3. Check that secrets, parameters and images referenced by the DR task definition exist in us-west-2.
 4. After failover, watch ALB 5xx and ECS service events in us-west-2.
 
-## Proposed validation check
+## Proposed validation
 
 Proposed: a scheduled DR test in a non-production copy, recording time from declared failure to healthy traffic in us-west-2. RTO and RPO values in the diagram are design targets, not measured.
 
+## Rollback condition
+
+If failover to the recovery region is unhealthy, fail back only after confirming no writes were accepted in the recovery region, or reconcile them first.
+
+## Design trade-off
+
+Warm standby costs a permanently running second stack, though smaller. Pilot light would be cheaper but adds scaling time to recovery. The decision is made per tier against what an hour of downtime costs.
+
+## Related tickets
+
+No ticket in the cross-reference maps to this view.
+
 ## Three perspectives
 
-| Role | What they look at |
+| Perspective | Focus |
 |---|---|
-| **Engineer** | The runbook steps, replication health and every regional dependency the app has. |
-| **Consultant** | The cost of each strategy against the business cost of downtime per tier. |
-| **Architect** | Which tier gets which strategy, and how often the plan is tested and updated. |
+| **Engineer:** observable check | A twice-yearly failover test promotes the Aurora secondary in us-west-2, scales ECS and switches Route 53, and records the real RTO and RPO against the targets. |
+| **Consultant:** impact, cost or continuity | Without a tested plan, a regional outage becomes hours of improvisation while customers cannot order. The cost of each strategy against the business cost of downtime per tier. |
+| **Architect:** alternative and deciding constraint | Current decision: Choose a DR strategy per tier (backup and restore, pilot light, warm standby, active/active), and build warm standby for the customer app. Alternative: Backup and restore only, using AWS Backup with optional cross-region copy as in the Terraform's backup module. Much cheaper; recovery takes hours. The portal's agreed recovery time decides. |
 
 <details>
 <summary>Five interview questions</summary>
@@ -65,4 +84,4 @@ Proposed: a scheduled DR test in a non-production copy, recording time from decl
 
 </details>
 
-<sub>Christian Gallon · Proposed design · example AWS platform · sizes and costs are illustrative. Nothing shown here has been deployed or measured.</sub>
+<sub>Christian Gallon · Czar Financial Technologies (fictional) · Proposed design · Fictional fintech case study. Earlier reference view; values are illustrative. A diagram is a design request, never evidence of a deployment.</sub>

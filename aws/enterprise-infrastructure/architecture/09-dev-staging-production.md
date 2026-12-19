@@ -1,22 +1,30 @@
 # 09 · Dev, Staging & Production
 
-**Status:** Proposed design · **Category:** Architecture · **Set:** AWS Enterprise Infrastructure · [Back to the set](../README.md)
+**Status:** Proposed design · **Category:** Architecture · **Project:** 01 · Enterprise AWS Cloud Infrastructure · [Back to the index](../README.md)
+
+> **Question this view answers:** Do dev, staging and production differ only in size, and is the same artifact promoted through them?
 
 [![Dev, Staging & Production](09-dev-staging-production.png)](09-dev-staging-production.png)
 
-Files: [editable source](09-dev-staging-production.drawio) · [SVG](09-dev-staging-production.svg) · [PNG](09-dev-staging-production.png) · [LinkedIn 4:5 version](../linkedin/09-dev-staging-production-linkedin.png)
+Files: [editable source](09-dev-staging-production.drawio) · [SVG](09-dev-staging-production.svg) · [PNG](09-dev-staging-production.png) · [LinkedIn 1080 × 1350](../linkedin/09-dev-staging-production-linkedin.png)
 
-| At a glance | |
+> **Note:** This view predates the Czar Financial Technologies case study. It shows a generic reference design built on ECS Fargate, Aurora and ElastiCache. The project's Terraform, which is the source of truth, builds EC2 Auto Scaling, an Application Load Balancer and RDS PostgreSQL in 10.0.0.0/16 (views 11–20 follow it). This view is kept as a reference and alternative; it is not the implemented design.
+
+## Business impact
+
+Engineers shared one account for dev and prod, a test script once deleted production data, and releases behaved differently in prod than in testing. Building separately for each environment means prod runs something staging never tested.
+
+## Components
+
+| Component | Role in this view |
 |---|---|
-| **Engineering check** | The image digest running in prod is compared with the digest that passed staging; a mismatch blocks the release. |
-| **Business consequence** | Building separately for each environment means prod runs something staging never tested. |
-| **Architectural decision** | One AWS account per environment, the same architecture at different sizes, one image built once and promoted, and SCPs that make prod the strictest. |
+| CI build | one image in ECR: app:sha-4f2c1 |
+| Dev account | 1 Spot task · Aurora Serverless v2 · synthetic data |
+| Staging account | prod config · masked prod copy · read-only engineers |
+| Prod account | 6–12 tasks · 3 AZs · no standing human access |
+| SCPs per OU | two regions only · prod cannot delete backups or logs |
 
-## Business problem
-
-Engineers shared one account for dev and prod, a test script once deleted production data, and releases behaved differently in prod than in testing.
-
-## Walkthrough
+## Numbered flow
 
 1. A commit to main runs CI build and tests and pushes one image to ECR (app:sha-4f2c1).
 2. AWS Organizations places dev and staging in the Non-prod OU and prod in the Prod OU. SCPs allow only us-east-1 and us-west-2, and the Prod OU denies deleting backups or logs.
@@ -26,32 +34,43 @@ Engineers shared one account for dev and prod, a test script once deleted produc
 6. The same image is promoted: automatic to dev, to staging after integration and load tests, to prod after manual approval with a 10% canary and auto-rollback.
 7. Costs scale with the environment: about $600, $2,500 and $12,000 a month in this example.
 
-## Design trade-off
+## Failure symptom and next observation
 
-Separate accounts give hard limits on blast radius, quotas and billing, but add cross-account plumbing for networking, logging and deployment roles. The design accepts that cost because a dev mistake must never reach prod.
+- **Failure symptom:** A change works in staging and fails in production.
+- **Next diagnostic observation:** Diff the environment roots' variables (instance types, NAT mode, endpoints, Multi-AZ) and compare the image digest deployed in each.
 
-## Realistic failure
+Failure scenario: Staging's masked prod copy is refreshed by a script that skips one new table containing email addresses. Real customer emails now sit in an account where engineers have read access. A Macie scan of staging exports would find it.
 
-Staging's masked prod copy is refreshed by a script that skips one new table containing email addresses. Real customer emails now sit in an account where engineers have read access. A Macie scan of staging exports would find it.
-
-## Troubleshooting steps
+Diagnostic order:
 
 1. Compare the image digest deployed in each account.
 2. Diff the environment config (task count, instance size, feature flags) to separate expected size differences from real drift.
 3. Check which SCPs apply to the account when an action is unexpectedly denied.
 4. Review the masking job's table list against the current schema.
 
-## Proposed validation check
+## Proposed validation
 
 Proposed: a pipeline check that fails the prod deploy when the digest differs from the one approved in staging. Not built; costs and sizes are illustrative.
 
+## Rollback condition
+
+If production differs from staging in an unplanned way, stop the promotion and bring the environment roots back into agreement first.
+
+## Design trade-off
+
+Separate accounts give hard limits on blast radius, quotas and billing, but add cross-account plumbing for networking, logging and deployment roles. The design accepts that cost because a dev mistake must never reach prod.
+
+## Related tickets
+
+No ticket in the cross-reference maps to this view.
+
 ## Three perspectives
 
-| Role | What they look at |
+| Perspective | Focus |
 |---|---|
-| **Engineer** | Account layout, promotion steps and which settings legitimately differ per environment. |
-| **Consultant** | What each environment costs and what a failure there costs the business. |
-| **Architect** | OU structure, SCPs and how to keep environments alike without copying data. |
+| **Engineer:** observable check | The image digest running in prod is compared with the digest that passed staging; a mismatch blocks the release. |
+| **Consultant:** impact, cost or continuity | Building separately for each environment means prod runs something staging never tested. What each environment costs and what a failure there costs the business. |
+| **Architect:** alternative and deciding constraint | Current decision: One AWS account per environment, the same architecture at different sizes, one image built once and promoted, and SCPs that make prod the strictest. Alternative: One account with three environment roots, as the Terraform examples imply, instead of one account per environment. Simpler billing and access; account separation is worth its cost once production holds real customer data or needs separate guardrails. |
 
 <details>
 <summary>Five interview questions</summary>
@@ -64,4 +83,4 @@ Proposed: a pipeline check that fails the prod deploy when the digest differs fr
 
 </details>
 
-<sub>Christian Gallon · Proposed design · example AWS platform · sizes and costs are illustrative. Nothing shown here has been deployed or measured.</sub>
+<sub>Christian Gallon · Czar Financial Technologies (fictional) · Proposed design · Fictional fintech case study. Earlier reference view; values are illustrative. A diagram is a design request, never evidence of a deployment.</sub>
