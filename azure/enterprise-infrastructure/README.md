@@ -90,6 +90,8 @@ AZ-005: a healthy client and an affected client beside the same private endpoint
 
 All 25 entries are kept. AZ numbers, Lab numbers and diagram numbers are independent; the diagram links are suggested mappings. No project source files were available, so each row is a clearly labelled scenario description. AZ-005, 006, 007, 011, 014, 017, 019, 021, 023 and 025 are planned offline exercises and stay labelled planned until local evidence confirms them. Exercises stay open; resolutions are left out of the gallery.
 
+Practice briefs with acceptance checks for all 25 tickets: [ticket index](tickets.md).
+
 | Ticket | Scenario | Diagrams | Source or status |
 |---|---|---|---|
 | AZ-001 | Engineer cannot access a resource group | [03](engineering/03-azure-identity-architecture.md) | Scenario description (no source file available) |

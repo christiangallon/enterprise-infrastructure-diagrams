@@ -75,6 +75,8 @@ TKT-001 and TKT-002 side by side, each drawn as source, rule and destination. TK
 
 The project repository holds 35 training tickets, TKT-001 to TKT-035, in three folders. Ticket numbers and diagram numbers are independent; the diagram column is a suggested mapping. Titles are the repository's own. Folders are listed as paths only, because the implementation repository is separate and private; the gallery does not reproduce ticket solutions.
 
+Practice briefs with acceptance checks for all 35 tickets, plus the six checklist proposals that collide with repository numbers TKT-020 to TKT-025: [ticket index](tickets.md).
+
 | Ticket | Scenario | Diagrams | Source or status |
 |---|---|---|---|
 | TKT-001 | Private subnet has no route to NAT gateway (VPC) | [11](engineering/11-private-subnet-nat-routing.md), [02](engineering/02-vpc-network-architecture.md) | `tickets/A-core-infrastructure/TKT-001-vpc-route-missing` |

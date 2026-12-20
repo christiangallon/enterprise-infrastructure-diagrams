@@ -52,7 +52,7 @@ The lab does not run CyberArk, SailPoint or Entra ID, and Keycloak and OpenBao a
 
 ## Proposed practice tracks
 
-35 proposed exercises, grouped into four tracks. No ticket files exist yet; each diagram page lists the exercises related to it.
+35 proposed exercises, grouped into four tracks. The practice index gives each one a proposed ID, IAM-001 to IAM-035, with a brief and an acceptance check: [ticket index](tickets.md). No ticket system holds them, and each diagram page still lists the exercises related to it.
 
 | Track | Exercises | Diagrams |
 |---|---|---|

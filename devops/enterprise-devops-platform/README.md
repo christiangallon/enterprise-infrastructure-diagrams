@@ -84,6 +84,8 @@ DEV-006: a healthy control and a candidate both pass /healthz. A fictional trans
 
 All 25 entries are kept. Ticket numbers and diagram numbers are independent; the diagram links are suggested mappings. No project source files were available, so each row is a clearly labelled scenario description. The acceptance column describes a target outcome, not recorded completion. Exercises stay open and their resolutions are left out of the gallery. DEV-018 is a change request, not an incident.
 
+Practice briefs with acceptance checks for all 25 tickets: [ticket index](tickets.md).
+
 | Ticket | Scenario | Acceptance check | Diagrams | Source or status |
 |---|---|---|---|---|
 | DEV-001 | Jenkins build fails | Identify the first failing stage. The corrected build passes and a deliberately failing test still stops it. | [02](engineering/02-jenkins-architecture.md), [01](architecture/01-end-to-end-cicd-pipeline.md) | Scenario description (no source file available) |
