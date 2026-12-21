@@ -68,7 +68,7 @@ Ticket numbers and diagram numbers are independent. Mappings are suggested; see 
 
 | Ticket | Scenario |
 |---|---|
-| AZ-001 | Engineer cannot access a resource group |
+| [AZ-001](../tickets.md#az-001) | Engineer cannot access a resource group. Failure walkthrough: [03a · AZ-001 Identity Failure, Annotated](03a-az-001-identity-failure-annotated.md) |
 
 ## Three perspectives
 

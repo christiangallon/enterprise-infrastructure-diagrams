@@ -34,6 +34,7 @@ Thirty linked views. Each has an editable `.drawio` source, an SVG and a 2× PNG
 | 01 · [Azure Enterprise Landing Zone](architecture/01-azure-enterprise-landing-zone.md) | Enterprise cloud foundation: management groups, platform and application landing zones *(earlier reference view)* |
 | 02 · [Hub-and-Spoke Networking](architecture/02-hub-and-spoke-networking.md) | Centralized connectivity: hub firewall, gateways, peered spokes, route tables, private DNS *(earlier reference view)* |
 | 03 · [Azure Identity Architecture](engineering/03-azure-identity-architecture.md) | Entra ID sign-in, Conditional Access, RBAC scopes, PIM activation, managed identities *(earlier reference view)* |
+| 03a · [AZ-001 Identity Failure, Annotated](engineering/03a-az-001-identity-failure-annotated.md) | A separate annotated copy of view 03: where AZ-001 fails, from sign-in to the denied resource group *(simulated evidence review, not one of the thirty views)* |
 | 04 · [Azure Zero Trust Architecture](architecture/04-azure-zero-trust-architecture.md) | Identity and device signals → policy engine → apps, data, infrastructure, network; threat loop *(earlier reference view)* |
 | 05 · [Azure Key Vault Integration](engineering/05-azure-key-vault-integration.md) | Secretless access via managed identity + private endpoint, CMK, rotation, auditing *(earlier reference view)* |
 | 06 · [Azure Bastion Architecture](engineering/06-azure-bastion-architecture.md) | Secure admin access to private VMs: identity gate, AzureBastionSubnet NSG rules, peered spokes *(earlier reference view)* |
@@ -94,7 +95,7 @@ Practice briefs with acceptance checks for all 25 tickets: [ticket index](ticket
 
 | Ticket | Scenario | Diagrams | Source or status |
 |---|---|---|---|
-| AZ-001 | Engineer cannot access a resource group | [03](engineering/03-azure-identity-architecture.md) | Scenario description (no source file available) |
+| AZ-001 | Engineer cannot access a resource group | [03](engineering/03-azure-identity-architecture.md), [03a](engineering/03a-az-001-identity-failure-annotated.md) | [`tickets/AZ-001`](https://github.com/christiangallon/enterprise-azure-cloud-infrastructure/blob/main/tickets/AZ-001/README.md) · Evidence reviewed in simulation; access not restored |
 | AZ-002 | PIM activation fails | [23](architecture/23-pim-and-privileged-role-review.md) | Scenario description (no source file available) |
 | AZ-003 | Azure Policy blocks infrastructure deployment | [08](consulting/08-azure-governance.md) | Scenario description (no source file available) |
 | AZ-004 | Spoke VNet cannot communicate with shared services | [02](architecture/02-hub-and-spoke-networking.md) | Scenario description (no source file available) |
@@ -131,7 +132,7 @@ Practice briefs with acceptance checks for all 25 tickets: [ticket index](ticket
 ## Discrepancies with the existing repository
 
 - Earlier view 03 names the groups Platform-Admins, App1-Team and Ops-Team; the case study uses Cloud-Admins, Cloud-Engineers and Auditors. The diagram is kept; its page and view 23 state the case study's matrix.
-- `enterprise-azure-cloud-infrastructure` was not found among the available repositories, so ticket titles and paths could not be confirmed.
+- `enterprise-azure-cloud-infrastructure` was not available when these views were drawn. It has since been inspected for AZ-001 only (view 03a); the other ticket titles and paths are not yet reconciled with it.
 
 ## Legend and conventions
 

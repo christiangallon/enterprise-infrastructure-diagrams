@@ -26,7 +26,7 @@ Select a ticket to read its brief. Diagram links open the diagram pages in this 
 
 | Ticket | Scenario | Track | Origin | Diagram | Status |
 | --- | --- | --- | --- | --- | --- |
-| [AZ-001](#az-001) | Engineer cannot access a resource group | Identity and governance | Project plan | [03 · Azure Identity Architecture](engineering/03-azure-identity-architecture.md) | Open for practice |
+| [AZ-001](#az-001) | Engineer cannot access a resource group | Identity and governance | Project plan | [03 · Azure Identity Architecture](engineering/03-azure-identity-architecture.md) · [03a · annotated](engineering/03a-az-001-identity-failure-annotated.md) | Open for practice |
 | [AZ-002](#az-002) | PIM activation fails | Identity and governance | Project plan | [23 · PIM and Privileged Role Review](architecture/23-pim-and-privileged-role-review.md) | Open for practice |
 | [AZ-003](#az-003) | Azure Policy blocks infrastructure deployment | Identity and governance | Project plan | [08 · Azure Governance](consulting/08-azure-governance.md) | Open for practice |
 | [AZ-004](#az-004) | Spoke VNet cannot communicate with shared services | Networking and delivery | Project plan | [02 · Hub-and-Spoke Networking](architecture/02-hub-and-spoke-networking.md) | Open for practice |
@@ -62,7 +62,7 @@ For each exercise, save a redacted comparison or decision record. Explain the bu
 Evidence review · Open for practice
 
 **Scenario**<br>
-An engineer can see the subscription but cannot change the workload resource group.
+An engineer is denied even read access to the workload resource group, while a colleague on the same team can deploy.
 
 **Investigate**<br>
 Compare tenant, signed-in principal, inherited role assignments and the exact action at the target scope.
@@ -70,7 +70,8 @@ Compare tenant, signed-in principal, inherited role assignments and the exact ac
 **Acceptance check**<br>
 The model permits the approved workload change and denies the same operation in a neighboring group.
 
-[03 · Azure Identity Architecture](engineering/03-azure-identity-architecture.md)<br>
+[03 · Azure Identity Architecture](engineering/03-azure-identity-architecture.md) · [03a · AZ-001 Identity Failure, Annotated](engineering/03a-az-001-identity-failure-annotated.md)<br>
+Implementation: [ticket](https://github.com/christiangallon/enterprise-azure-cloud-infrastructure/blob/main/tickets/AZ-001/README.md) · [incident report](https://github.com/christiangallon/enterprise-azure-cloud-infrastructure/blob/main/tickets/AZ-001/incident-report.md)<br>
 [Back to ticket index](#ticket-index)
 
 ### AZ-002
